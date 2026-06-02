@@ -1,0 +1,127 @@
+{
+  "skill_name": "rfc-technical-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have an RfC: CBAM-12345 — Add a 'description' field to the Document entity. The frontend needs to display it in the table and it should be searchable. Priority: Medium. Component: CBAM-DOC.",
+      "expected_output": "Should first explore the codebase to find Document.java, the OpenAPI spec, the frontend table component, and the repository. Should propose adding a nullable 'description' field to Document.java with @Column(name = \"DESCRIPTION\"). Should add a corresponding optional string field to the OpenAPI spec. Should update the frontend table to display the new column. Should mention backward compatibility (optional field, existing records have null). Should include ACs covering display, search, existing records.",
+      "assertions": [
+        "Explores Document.java entity first",
+        "Finds and references the OpenAPI spec",
+        "Finds and references the frontend table component",
+        "Proposes nullable/additive change for backward compatibility",
+        "Covers both backend and frontend changes",
+        "Includes backward compatibility for existing records",
+        "Creates ACs covering happy path and existing data"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "RfC CBAM-67890 — We need to change the 'hash' field type in Document from String to byte[] because the new security policy requires binary hashes. Impact on downloads, archive exports, and Kafka sync.",
+      "expected_output": "Should identify this as a breaking change. Should push back against changing the existing field type. Should propose adding a new 'binaryHash' field instead of modifying the existing 'hash'. Should explain that changing 'hash' type would break all existing downloads (matchETag), archive exports, Kafka consumers across compartments, and all stored DB records. Should propose a deprecation strategy: keep 'hash' working, add new 'binaryHash' as optional, plan 'hash' removal in future release. Should call out that this story is likely larger than 8 SPs and propose splitting.",
+      "assertions": [
+        "Identifies as breaking change",
+        "Pushes back against modifying existing field type",
+        "Proposes additive alternative (new field)",
+        "Explains impact on downloads, archive, Kafka, existing data",
+        "Suggests deprecation strategy",
+        "Proposes split if > 8 SPs"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We need a new Kafka event type: DocumentArchivedNotificationEvent. It should fire when a document is archived. Include the document UID, archive timestamp, and archive reason.",
+      "expected_output": "Should first explore existing event schemas in document-synchronization-event.yaml. Should propose adding the new event schema with uid (required), archivedAt (required, date-time), archiveReason (optional, string). Should mention backward compatibility (new event type doesn't affect existing consumers). Should update Kafka config for the new consumer binding if needed. Should include ACs covering event emission, event consumption, backward compatibility.",
+      "assertions": [
+        "Explores existing event schema YAML",
+        "Proposes additive schema (new event, existing unchanged)",
+        "Marks required vs optional fields correctly",
+        "Considers Kafka config changes if needed",
+        "Covers backward compatibility (new event, existing consumers unaffected)"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "RfC — Add rate limiting to the document upload endpoint. The gateway should reject requests exceeding 10 uploads/minute per user. Return 429 Too Many Requests.",
+      "expected_output": "Should explore API Gateway configuration (Terraform), existing rate limiting patterns, and the controller. Should mention impact on Terraform/API Gateway config, monitoring/alerting for 429s, and frontend handling of 429 errors. Should check if there's an existing rate limiting pattern in the project. Should include ACs covering happy path, rate exceeded, rate reset.",
+      "assertions": [
+        "Explores API Gateway/Terraform config",
+        "Checks for existing rate limiting patterns",
+        "Proposes Terraform config change for gateway",
+        "Considers frontend error handling for 429",
+        "Considers monitoring/alerting for rate limit hits"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Bug — Documents with filenames containing special characters (accents, spaces) fail to download. The download endpoint returns a 500 error. The issue is in the Content-Disposition header encoding.",
+      "expected_output": "Should explore the download flow (controller -> service -> MinIO). Should identify the encoding logic in Content-Disposition header. Should propose a specific URI encoding fix. Should include a test that reproduces the failure with special characters. Should mention minimal diff (fix only the encoding, no drive-by cleanup).",
+      "assertions": [
+        "Explores the download controller and service flow",
+        "Identifies Content-Disposition header encoding as the root cause",
+        "Proposes minimal fix for the encoding issue",
+        "Includes test reproducer with special characters",
+        "No drive-by cleanup or unrelated changes"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "We need to migrate the database from Oracle to PostgreSQL. This is a cross-component effort (DMS, Notification, AMM). Priority: High.",
+      "expected_output": "Should identify this is larger than 8 SPs and propose splitting per component. Should explore Flyway migrations, Oracle-specific SQL (sequences, VARCHAR2, dual, etc.), entity annotations, repository queries. Should call out impact on infrastructure (Terraform, RDS), CI/CD (connection strings), and testing (testcontainers). Should mention the need for a migration strategy (dual-run, data sync, cut-over). Should note that each component's TA should be done separately.",
+      "assertions": [
+        "Identifies > 8 SPs and proposes split per component",
+        "Explores Flyway migrations for Oracle-specific SQL",
+        "Calls out infrastructure impact (Terraform, connection strings)",
+        "Mentions testing strategy (testcontainers, dual-run)",
+        "Proposes separate TA per component"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "RfC — Make the document table sortable by clicking column headers (client-side). Currently the table is not sortable at all.",
+      "expected_output": "Should explore the frontend table component (DmsTableComponent). Should propose adding sort state management (sort column, sort direction), click handlers on header cells, and a sorting pipe/function. Should check if the eUI table component already supports sorting. Should mention minimal backend impact (none). Should include ACs covering ascending/descending toggle, default sort, multiple columns.",
+      "assertions": [
+        "Explores the frontend table component",
+        "Checks if eUI table has built-in sorting support",
+        "Proposes frontend-only change (no backend impact)",
+        "Includes ACs for sort behavior"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "We need to delete the legacy 'metadata' column from the Document table. It was replaced by 'businessContextId' two releases ago and is no longer used.",
+      "expected_output": "Should identify this as a breaking database change (DROP COLUMN). Should push back and propose a multi-release migration plan: release N -> stop writing to it (mark deprecated), release N+1 -> stop reading it, release N+2 -> drop column. Should check if any code still references the 'metadata' field. Should mention impact on existing deployments and rollback scenarios.",
+      "assertions": [
+        "Identifies as breaking change",
+        "Pushes back against immediate DROP COLUMN",
+        "Proposes multi-release deprecation plan",
+        "Searches for remaining references to the field",
+        "Calls out rollback concern"
+      ],
+      "files": [
+        "~/.agents/skills/rfc-technical-analysis/SKILL.md"
+      ]
+    }
+  ]
+}
